@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="card center">
+    <h1>Dashboard</h1>
+
+    <!-- Foto Profil -->
+    <div class="profile">
+      <img id="profileImg" src="" alt="Foto Profil" />
+      <label class="upload-btn">
+        Ganti Foto
+        <input type="file" id="photoInput" accept="image/*" hidden />
+      </label>
+    </div>
+
+    <p class="muted" id="userInfo">Loading...</p>
+
+    <button id="logoutBtn" type="button">Logout</button>
+  </main>
+
+  <script>
+    const session = JSON.parse(localStorage.getItem("session") || "null");
+    const users = JSON.parse(localStorage.getItem("users") || "[]");
+
+    if (!session?.email) {
+      window.location.href = "index.html";
+    }
+
+    const userIndex = users.findIndex(u => u.email === session.email);
+    const user = users[userIndex];
+
+    const profileImg = document.getElementById("profileImg");
+    const userInfo = document.getElementById("userInfo");
+    const photoInput = document.getElementById("photoInput");
+
+    userInfo.textContent = `Halo, ${user.name} (${user.email})`;
+
+    // tampilkan foto jika ada
+    profileImg.src = user.photo || "https://ui-avatars.com/api/?name=" + encodeURIComponent(user.name);
+
+    // upload foto
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        user.photo = reader.result; // base64
+        users[userIndex] = user;
+        localStorage.setItem("users", JSON.stringify(users));
+        profileImg.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("session");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
